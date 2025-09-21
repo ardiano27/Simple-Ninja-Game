@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3D Snakes and Ladders</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #f1f8e9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    h1 {
+      margin: 10px;
+    }
+
+    #game-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(10, 60px);
+      grid-template-rows: repeat(10, 60px);
+      transform: rotateX(25deg) rotateZ(2deg);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    }
+
+    .square {
+      border: 1px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      background: #fafafa;
+      position: relative;
+    }
+
+    .square:nth-child(even) {
+      background: #e0f2f1;
+    }
+
+    .ladder {
+      background: linear-gradient(45deg, #c5e1a5, #aed581);
+    }
+
+    .snake {
+      background: linear-gradient(45deg, #ef9a9a, #e57373);
+    }
+
+    .player {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      position: absolute;
+      bottom: 5px;
+      left: 5px;
+    }
+
+    .player1 { background: #2196f3; }
+    .player2 { background: #ff9800; left: 30px; }
+
+    #controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    #dice {
+      width: 50px;
+      height: 50px;
+      border: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      border-radius: 8px;
+      background: white;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+  </style>
+</head>
+<body>
+  <h1>🎲 3D Snakes and Ladders 🎲</h1>
+  <div id="game-container">
+    <div id="board"></div>
+    <div id="controls">
+      <button id="rollBtn">Roll Dice</button>
+      <div id="dice">-</div>
+    </div>
+    <div id="status">Player 1's turn</div>
+  </div>
+
+  <script>
+    const board = document.getElementById("board");
+    const rollBtn = document.getElementById("rollBtn");
+    const diceEl = document.getElementById("dice");
+    const statusEl = document.getElementById("status");
+
+    const snakes = { 16: 6, 47: 26, 49: 11, 56: 53, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 78 };
+    const ladders = { 1: 38, 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100 };
+
+    let players = [1, 1];
+    let currentPlayer = 0;
+
+    // Create board
+    for (let i = 100; i >= 1; i--) {
+      const square = document.createElement("div");
+      square.classList.add("square");
+      square.dataset.num = i;
+      square.textContent = i;
+      if (snakes[i]) square.classList.add("snake");
+      if (ladders[i]) square.classList.add("ladder");
+      board.appendChild(square);
+    }
+
+    // Create player tokens
+    const playerEls = [document.createElement("div"), document.createElement("div")];
+    playerEls[0].classList.add("player", "player1");
+    playerEls[1].classList.add("player", "player2");
+    board.querySelector('[data-num="1"]').appendChild(playerEls[0]);
+    board.querySelector('[data-num="1"]').appendChild(playerEls[1]);
+
+    function movePlayer(playerIdx, steps) {
+      let newPos = players[playerIdx] + steps;
+      if (newPos > 100) newPos = 100 - (newPos - 100);
+      players[playerIdx] = newPos;
+
+      if (snakes[newPos]) {
+        players[playerIdx] = snakes[newPos];
+      } else if (ladders[newPos]) {
+        players[playerIdx] = ladders[newPos];
+      }
+
+      updateBoard();
+      if (players[playerIdx] === 100) {
+        statusEl.textContent = `Player ${playerIdx + 1} wins! 🎉`;
+        rollBtn.disabled = true;
+      } else {
+        currentPlayer = (currentPlayer + 1) % players.length;
+        statusEl.textContent = `Player ${currentPlayer + 1}'s turn`;
+      }
+    }
+
+    function updateBoard() {
+      document.querySelectorAll('.player').forEach(el => el.remove());
+      players.forEach((pos, idx) => {
+        const token = playerEls[idx];
+        const square = board.querySelector(`[data-num="${pos}"]`);
+        if (square) square.appendChild(token);
+      });
+    }
+
+    function rollDice() {
+      diceEl.textContent = "?";
+      let rolls = 0;
+      const interval = setInterval(() => {
+        diceEl.textContent = Math.floor(Math.random() * 6) + 1;
+        rolls++;
+        if (rolls > 10) {
+          clearInterval(interval);
+          const result = parseInt(diceEl.textContent);
+          movePlayer(currentPlayer, result);
+        }
+      }, 100);
+    }
+
+    rollBtn.addEventListener("click", rollDice);
+  </script>
+</body>
+</html>

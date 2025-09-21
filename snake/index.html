@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Snakes and Ladders</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>3D Snakes and Ladders</h1>
+            <p>Roll the dice and race to the finish!</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="board-container">
+                <div class="board" id="board"></div>
+            </div>
+            
+            <div class="controls">
+                <div class="dice-container">
+                    <div class="dice" id="dice">
+                        <div class="dice-face">1</div>
+                        <div class="dice-face">2</div>
+                        <div class="dice-face">3</div>
+                        <div class="dice-face">4</div>
+                        <div class="dice-face">5</div>
+                        <div class="dice-face">6</div>
+                    </div>
+                </div>
+                
+                <button class="roll-btn" id="roll-btn">Roll Dice</button>
+                
+                <div class="game-status" id="game-status">
+                    Player 1's turn to roll the dice
+                </div>
+                
+                <div class="players-info">
+                    <div class="player-info">
+                        <div class="player-color player1-color"></div>
+                        <span>Player 1</span>
+                    </div>
+                    <div class="player-info">
+                        <div class="player-color player2-color"></div>
+                        <span>Player 2</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>How to Play</h2>
+            <ul>
+                <li>Players take turns rolling the dice</li>
+                <li>Move your token forward the number of spaces shown on the dice</li>
+                <li>If you land on the bottom of a ladder, climb up to the top</li>
+                <li>If you land on the head of a snake, slide down to the tail</li>
+                <li>The first player to reach square 100 wins!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

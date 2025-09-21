@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Snakes and Ladders</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+        }
+
+        .board-container {
+            perspective: 1200px;
+            flex: 0 0 auto;
+        }
+
+        .board {
+            width: 520px;
+            height: 520px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(60deg) rotateZ(0deg);
+            transition: transform 0.8s;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            border-radius: 12px;
+            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
+            padding: 10px;
+        }
+
+        .board:hover {
+            transform: rotateX(60deg) rotateZ(5deg) translateY(-10px);
+        }
+
+        .square {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            background: linear-gradient(to bottom right, #e6e9f0, #a5b4fc);
+            border: 2px solid #7e8ce0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.2), 0 5px 10px rgba(0, 0, 0, 0.2);
+            font-size: 14px;
+            color: #1a1a2e;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .square:hover {
+            transform: translateZ(8px) scale(1.1);
+            box-shadow: 0 0 15px rgba(124, 179, 255, 0.8);
+            z-index: 20;
+        }
+
+        .player {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 25;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
+            transition: all 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            border: 2px solid white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+        }
+
+        .player1 {
+            background: linear-gradient(to bottom, #ff416c, #ff4b2b);
+        }
+
+        .player2 {
+            background: linear-gradient(to bottom, #1e9bff, #0971f1);
+        }
+
+        .snake, .ladder {
+            position: absolute;
+            z-index: 5;
+            border-radius: 5px;
+            transition: all 0.5s;
+        }
+
+        .snake {
+            background: linear-gradient(to bottom, #ff416c, #ff4b2b);
+            width: 14px;
+            transform-origin: top center;
+            box-shadow: 0 5px 15px rgba(255, 75, 43, 0.5);
+            border-radius: 10px;
+        }
+
+        .snake::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #ff4b2b;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 75, 43, 0.8);
+        }
+
+        .snake::after {
+            content: '🐍';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+        }
+
+        .ladder {
+            background: linear-gradient(to bottom, #42e695, #3bb2b8);
+            width: 20px;
+            transform-origin: top center;
+            box-shadow: 0 5px 15px rgba(59, 178, 184, 0.5);
+            display: flex;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .ladder::before, .ladder::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 100%;
+            background: #8b5a2b;
+            top: 0;
+        }
+
+        .ladder::before {
+            left: 0;
+        }
+
+        .ladder::after {
+            right: 0;
+        }
+
+        .ladder-rung {
+            position: absolute;
+            width: 100%;
+            height: 6px;
+            background: #8b5a2b;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+            max-width: 320px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dice-container {
+            width: 110px;
+            height: 110px;
+            perspective: 700px;
+            margin-bottom: 15px;
+        }
+
+        .dice {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transform: rotateX(15deg) rotateY(15deg);
+        }
+
+        .dice-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #f5f7fa, #e4e8f0);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            font-weight: bold;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1), 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 2px solid #e4e8f0;
+        }
+
+        .dice-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #1a1a2e;
+            position: absolute;
+            box-shadow: inset 2px 2px 3px rgba(255, 255, 255, 0.3);
+        }
+
+        .dice-face:nth-child(1) { 
+            transform: rotateY(0deg) translateZ(55px); 
+        }
+        .dice-face:nth-child(2) { 
+            transform: rotateY(180deg) translateZ(55px); 
+        }
+        .dice-face:nth-child(3) { 
+            transform: rotateX(90deg) translateZ(55px); 
+        }
+        .dice-face:nth-child(4) { 
+            transform: rotateX(-90deg) translateZ(55px); 
+        }
+        .dice-face:nth-child(5) { 
+            transform: rotateY(90deg) translateZ(55px); 
+        }
+        .dice-face:nth-child(6) { 
+            transform: rotateY(-90deg) translateZ(55px); 
+        }
+
+        .roll-btn {
+            padding: 16px 35px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 8px 20px rgba(255, 75, 43, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .roll-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 25px rgba(255, 75, 43, 0.6);
+        }
+
+        .roll-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 4px 12px rgba(255, 75, 43, 0.4);
+        }
+
+        .roll-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(rgba(255,255,255,0.2), rgba(255,255,255,0));
+            transform: rotate(45deg);
+            transition: all 0.4s;
+        }
+
+        .roll-btn:hover::before {
+            animation: shine 1.5s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -50%; }
+            100% { left: 100%; }
+        }
+
+        .game-status {
+            text-align: center;
+            color: white;
+            font-size: 1.3rem;
+            margin-top: 15px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 10px;
+            width: 100%;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .players-info {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 8px 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .player-color {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .player1-color {
+            background: linear-gradient(to bottom, #ff416c, #ff4b2b);
+        }
+
+        .player2-color {
+            background: linear-gradient(to bottom, #1e9bff, #0971f1);
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 20px;
+            color: white;
+            max-width: 550px;
+            width: 100%;
+            margin-top: 25px;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .instructions h2 {
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.8rem;
+            background: linear-gradient(to right, #42e695, #3bb2b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .instructions ul {
+            padding-left: 25px;
+        }
+
+        .instructions li {
+            margin-bottom: 12px;
+            line-height: 1.5;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .winning-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+
+        .winning-content {
+            background: linear-gradient(145deg, #2a2a4a, #1a1a2e);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.5s;
+        }
+
+        .winning-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .winning-content p {
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .winning-content button {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            background: linear-gradient(to right, #42e695, #3bb2b8);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(59, 178, 184, 0.4);
+            transition: all 0.3s;
+        }
+
+        .winning-content button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(59, 178, 184, 0.6);
+        }
+
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .board {
+                width: 420px;
+                height: 420px;
+            }
+            
+            .square {
+                width: 38px;
+                height: 38px;
+                font-size: 0.9rem;
+            }
+            
+            .header h1 {
+                font-size: 2.3rem;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .board {
+                width: 340px;
+                height: 340px;
+            }
+            
+            .square {
+                width: 30px;
+                height: 30px;
+                font-size: 0.7rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                padding: 20px;
+            }
+            
+            .dice-container {
+                width: 90px;
+                height: 90px;
+            }
+            
+            .dice-face {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>3D Snakes and Ladders</h1>
+            <p>Roll the dice and race to the finish!</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="board-container">
+                <div class="board" id="board"></div>
+            </div>
+            
+            <div class="controls">
+                <div class="dice-container">
+                    <div class="dice" id="dice">
+                        <div class="dice-face">⚀</div>
+                        <div class="dice-face">⚁</div>
+                        <div class="dice-face">⚂</div>
+                        <div class="dice-face">⚃</div>
+                        <div class="dice-face">⚄</div>
+                        <div class="dice-face">⚅</div>
+                    </div>
+                </div>
+                
+                <button class="roll-btn" id="roll-btn">Roll Dice</button>
+                
+                <div class="game-status" id="game-status">
+                    Player 1's turn to roll the dice
+                </div>
+                
+                <div class="players-info">
+                    <div class="player-info">
+                        <div class="player-color player1-color"></div>
+                        <span>Player 1</span>
+                    </div>
+                    <div class="player-info">
+                        <div class="player-color player2-color"></div>
+                        <span>Player 2</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>How to Play</h2>
+            <ul>
+                <li>Players take turns rolling the dice</li>
+                <li>Move your token forward the number of spaces shown on the dice</li>
+                <li>If you land on the bottom of a ladder, climb up to the top</li>
+                <li>If you land on the head of a snake, slide down to the tail</li>
+                <li>The first player to reach square 100 wins!</li>
+            </ul>
+        </div>
+        
+        <div class="winning-animation" id="winning-animation">
+            <div class="winning-content">
+                <h2>Congratulations!</h2>
+                <p id="winner-message">Player 1 wins the game!</p>
+                <button id="play-again-btn">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Game elements
+            const board = document.getElementById('board');
+            const dice = document.getElementById('dice');
+            const rollBtn = document.getElementById('roll-btn');
+            const gameStatus = document.getElementById('game-status');
+            const winningAnimation = document.getElementById('winning-animation');
+            const winnerMessage = document.getElementById('winner-message');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            
+            // Game state
+            let currentPlayer = 1;
+            let playerPositions = {1: 1, 2: 1};
+            let gameActive = true;
+            
+            // Snakes and ladders configuration
+            const snakes = {
+                16: 6,
+                47: 26,
+                49: 11,
+                56: 53,
+                62: 19,
+                64: 60,
+                87: 24,
+                93: 73,
+                95: 75,
+                98: 78
+            };
+            
+            const ladders = {
+                1: 38,
+                4: 14,
+                9: 31,
+                21: 42,
+                28: 84,
+                36: 44,
+                51: 67,
+                71: 91,
+                80: 100
+            };
+            
+            // Initialize the board
+            createBoard();
+            createSnakesAndLadders();
+            createPlayers();
+            
+            // Event listeners
+            rollBtn.addEventListener('click', rollDice);
+            playAgainBtn.addEventListener('click', resetGame);
+            
+            // Create the game board
+            function createBoard() {
+                for (let row = 0; row < 10; row++) {
+                    for (let col = 0; col < 10; col++) {
+                        const square = document.createElement('div');
+                        square.className = 'square';
+                        
+                        // Calculate square number based on row and column
+                        let squareNum;
+                        if (row % 2 === 0) {
+                            // Even rows (0, 2, 4, ...) go left to right
+                            squareNum = 100 - (row * 10 + col);
+                        } else {
+                            // Odd rows go right to left
+                            squareNum = 100 - (row * 10 + (9 - col));
+                        }
+                        
+                        // Set position
+                        square.style.left = col * 50 + 'px';
+                        square.style.top = row * 50 + 'px';
+                        square.textContent = squareNum;
+                        square.setAttribute('data-number', squareNum);
+                        
+                        // Add special styling for start and end
+                        if (squareNum === 1) {
+                            square.style.background = 'linear-gradient(to bottom right, #a5b4fc, #7e8ce0)';
+                            square.style.boxShadow = 'inset 0 -3px 5px rgba(0, 0, 0, 0.2), 0 5px 10px rgba(124, 179, 255, 0.6)';
+                        } else if (squareNum === 100) {
+                            square.style.background = 'linear-gradient(to bottom right, #ffeb3b, #ffc107)';
+                            square.style.boxShadow = 'inset 0 -3px 5px rgba(0, 0, 0, 0.2), 0 5px 10px rgba(255, 193, 7, 0.6)';
+                        }
+                        
+                        board.appendChild(square);
+                    }
+                }
+            }
+            
+            // Create snakes and ladders
+            function createSnakesAndLadders() {
+                // Create snakes
+                for (const [start, end] of Object.entries(snakes)) {
+                    createSnakeOrLadder(start, end, 'snake');
+                }
+                
+                // Create ladders
+                for (const [start, end] of Object.entries(ladders)) {
+                    createSnakeOrLadder(start, end, 'ladder');
+                }
+            }
+            
+            // Create a single snake or ladder
+            function createSnakeOrLadder(start, end, type) {
+                const startElem = document.querySelector(`.square[data-number="${start}"]`);
+                const endElem = document.querySelector(`.square[data-number="${end}"]`);
+                
+                if (!startElem || !endElem) return;
+                
+                const startX = parseInt(startElem.style.left) + 24;
+                const startY = parseInt(startElem.style.top) + 24;
+                const endX = parseInt(endElem.style.left) + 24;
+                const endY = parseInt(endElem.style.top) + 24;
+                
+                // Calculate distance and angle
+                const dx = endX - startX;
+                const dy = endY - startY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                // Create element
+                const element = document.createElement('div');
+                element.className = type;
+                element.style.height = distance + 'px';
+                element.style.left = (startX - (type === 'ladder' ? 10 : 7)) + 'px';
+                element.style.top = startY + 'px';
+                element.style.transform = `rotate(${angle}deg)`;
+                
+                // Add rungs for ladders
+                if (type === 'ladder') {
+                    const rungCount = Math.floor(distance / 20);
+                    for (let i = 1; i < rungCount; i++) {
+                        const rung = document.createElement('div');
+                        rung.className = 'ladder-rung';
+                        rung.style.top = (i * distance / rungCount) + 'px';
+                        element.appendChild(rung);
+                    }
+                }
+                
+                board.appendChild(element);
+            }
+            
+            // Create player tokens
+            function createPlayers() {
+                const player1 = document.createElement('div');
+                player1.className = 'player player1';
+                player1.id = 'player1';
+                player1.textContent = '1';
+                board.appendChild(player1);
+                
+                const player2 = document.createElement('div');
+                player2.className = 'player player2';
+                player2.id = 'player2';
+                player2.textContent = '2';
+                board.appendChild(player2);
+                
+                updatePlayerPosition(1);
+                updatePlayerPosition(2);
+            }
+            
+            // Update player position on the board
+            function updatePlayerPosition(player) {
+                const playerElem = document.getElementById(`player${player}`);
+                const position = playerPositions[player];
+                const square = document.querySelector(`.square[data-number="${position}"]`);
+                
+                if (!square) return;
+                
+                const offsetX = parseInt(square.style.left);
+                const offsetY = parseInt(square.style.top);
+                
+                // Position player token with small offset based on player number
+                playerElem.style.left = (offsetX + (player === 1 ? 5 : 25)) + 'px';
+                playerElem.style.top = (offsetY + 15) + 'px';
+            }
+            
+            // Roll the dice
+            function rollDice() {
+                if (!gameActive) return;
+                
+                // Disable button during roll
+                rollBtn.disabled = true;
+                
+                // Animate dice roll
+                let rollCount = 0;
+                const maxRolls = 15;
+                const rollInterval = setInterval(() => {
+                    const randomValue = Math.floor(Math.random() * 6) + 1;
+                    rotateDice(randomValue);
+                    rollCount++;
+                    
+                    if (rollCount >= maxRolls) {
+                        clearInterval(rollInterval);
+                        
+                        // Final dice value
+                        const diceValue = Math.floor(Math.random() * 6) + 1;
+                        rotateDice(diceValue);
+                        
+                        // Move player after a short delay
+                        setTimeout(() => {
+                            movePlayer(diceValue);
+                            rollBtn.disabled = false;
+                        }, 800);
+                    }
+                }, 100);
+            }
+            
+            // Rotate dice to show a specific value
+            function rotateDice(value) {
+                const rotations = {
+                    1: 'rotateX(0deg) rotateY(0deg)',
+                    2: 'rotateY(90deg)',
+                    3: 'rotateX(90deg)',
+                    4: 'rotateX(-90deg)',
+                    5: 'rotateY(-90deg)',
+                    6: 'rotateY(180deg)'
+                };
+                
+                dice.style.transform = rotations[value];
+            }
+            
+            // Move the current player
+            function movePlayer(steps) {
+                const newPosition = playerPositions[currentPlayer] + steps;
+                
+                // Check if player won
+                if (newPosition >= 100) {
+                    playerPositions[currentPlayer] = 100;
+                    updatePlayerPosition(currentPlayer);
+                    
+                    // Show winning animation
+                    winnerMessage.textContent = `Player ${currentPlayer} wins the game!`;
+                    winningAnimation.style.opacity = '1';
+                    winningAnimation.style.pointerEvents = 'all';
+                    document.querySelector('.winning-content').style.transform = 'scale(1)';
+                    
+                    gameActive = false;
+                    return;
+                }
+                
+                playerPositions[currentPlayer] = newPosition;
+                updatePlayerPosition(currentPlayer);
+                
+                // Check for snakes or ladders
+                if (snakes[newPosition]) {
+                    gameStatus.textContent = `Player ${currentPlayer} landed on a snake!`;
+                    setTimeout(() => {
+                        playerPositions[currentPlayer] = snakes[newPosition];
+                        updatePlayerPosition(currentPlayer);
+                    }, 1000);
+                } else if (ladders[newPosition]) {
+                    gameStatus.textContent = `Player ${currentPlayer} climbed a ladder!`;
+                    setTimeout(() => {
+                        playerPositions[currentPlayer] = ladders[newPosition];
+                        updatePlayerPosition(currentPlayer);
+                    }, 1000);
+                }
+                
+                // Switch player after a delay
+                setTimeout(() => {
+                    currentPlayer = currentPlayer === 1 ? 2 : 1;
+                    gameStatus.textContent = `Player ${currentPlayer}'s turn to roll the dice`;
+                }, 1500);
+            }
+            
+            // Reset the game
+            function resetGame() {
+                playerPositions = {1: 1, 2: 1};
+                currentPlayer = 1;
+                gameActive = true;
+                updatePlayerPosition(1);
+                updatePlayerPosition(2);
+                gameStatus.textContent = `Player ${currentPlayer}'s turn to roll the dice`;
+                
+                // Hide winning animation
+                winningAnimation.style.opacity = '0';
+                winningAnimation.style.pointerEvents = 'none';
+                document.querySelector('.winning-content').style.transform = 'scale(0.9)';
+            }
+        });
+    </script>
+</body>
+</html>
